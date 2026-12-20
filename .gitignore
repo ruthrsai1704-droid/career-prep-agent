@@ -1,0 +1,10 @@
+# Secrets and personal files: never on GitHub
+.env
+.streamlit/secrets.toml
+my_resume.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,18 @@
+# Workshop libraries, pinned to the versions tested on 17 Dec 2026 (Python 3.12).
+# Install:  pip install -r requirements.txt
+streamlit==1.68.0
+langchain-groq==1.2.1
+langchain-core==1.9.5
+langgraph==1.3.4
+tavily-python==0.8.5
+chromadb==1.5.9
+tokenizers==0.23.3         # ChromaDB's built-in embedding model needs this; 1.x breaks it
+pypdf==7.4.0
+python-dotenv==1.2.4
+pydantic==2.14.4
+# Windows 11 Smart App Control blocks uuid-utils 1.3.0; 1.2.0 is trusted.
+uuid-utils==1.2.0
+# Windows 11 Smart App Control blocks grpcio 1.86.1 (ChromaDB uses it); 1.80.0 is trusted.
+grpcio==1.80.0
+# Stands in for meteorjson where Windows blocks it (see the top of app.py).
+orjson==3.13.0
