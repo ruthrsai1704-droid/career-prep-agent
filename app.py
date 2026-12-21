@@ -396,14 +396,14 @@ def tracker(done, active, notes, failed=None, finished=None):
     cards = []
     for i, (key, name, tools) in enumerate(STEPS, 1):
         if key == failed:
-            cls, icon, note = "failed", "!", "Stopped here"
+            cls, ico, note = "failed", "!", "Stopped here"
         elif key in done:
-            cls, icon, note = "done", "✓", notes.get(key, "Done")
+            cls, ico, note = "done", "✓", notes.get(key, "Done")
         elif key == active:
-            cls, icon, note = "active", "", notes.get(key, "Working ...")
+            cls, ico, note = "active", "", notes.get(key, "Working ...")
         else:
-            cls, icon, note = "", str(i), "Waiting"
-        cards.append(f'<div class="step {cls}"><div class="ico">{icon}</div><div class="nm">{name}</div>'
+            cls, ico, note = "", str(i), "Waiting"
+        cards.append(f'<div class="step {cls}"><div class="ico">{ico}</div><div class="nm">{name}</div>'
                      f'<div class="nt">{esc(note)}</div><div class="tl">{tools}</div></div>')
     if finished:
         head = f"✅ {esc(finished)}"
@@ -428,7 +428,11 @@ def verdict(score):
 
 
 def score_card(r, counts, gaps):
-    score = max(0, min(100, int(r["score"])))
+    raw_score = r.get("score", 0)
+    try:
+        score = max(0, min(100, int(raw_score)))
+    except (TypeError, ValueError):
+        score = 0
     circle = 2 * 3.1416 * 70
     title, line = verdict(score)
     gap_chips = "".join(f'<span class="gap">{esc(g)}</span>' for g in gaps[:3])
@@ -446,8 +450,8 @@ def score_card(r, counts, gaps):
         <div class="num"><b>{score}%</b><span>MATCH</span></div>
       </div>
       <div>
-        <div class="eyebrow">Match score · {esc(r["name"])}</div>
-        <div class="score-title">{esc(r["company"])} · {esc(r["role"])}</div>
+        <div class="eyebrow">Match score · {esc(r.get("name", "Sample Candidate"))}</div>
+        <div class="score-title">{esc(r.get("company", "Freshworks"))} · {esc(r.get("role", "Software Engineer"))}</div>
         <span class="verdict">{title}</span>
         <div class="verdict-line">{line}</div>
         {f'<div class="gaps">Biggest gaps: {gap_chips}</div>' if gaps else ''}
@@ -459,13 +463,22 @@ def score_card(r, counts, gaps):
 def skill_cards(matches):
     cards = []
     for m in matches:
-        proof = (f'<div class="proof">“{esc(m["proof"])}”</div>' if m["proof"]
+        if not isinstance(m, dict):
+            continue
+        level = m.get("level", "missing")
+        if level not in LEVELS:
+            level = "missing"
+        importance = m.get("importance", "nice")
+        if importance not in ("must", "nice"):
+            importance = "nice"
+        proof_text = m.get("proof", "")
+        proof = (f'<div class="proof">“{esc(proof_text)}”</div>' if proof_text
                  else '<div class="proof none">No proof on the resume yet</div>')
         cards.append(f"""
-        <div class="skill {m['level']}">
-          <div class="skill-head"><span class="skill-name">{esc(m['skill'])}</span>
-            <span class="tag {m['importance']}">{'Must-have' if m['importance'] == 'must' else 'Nice-to-have'}</span></div>
-          <div class="meter"><span class="back"><span class="fill"></span></span><span class="lvl">{LEVELS[m['level']][0]}</span></div>
+        <div class="skill {level}">
+          <div class="skill-head"><span class="skill-name">{esc(m.get("skill", "Skill"))}</span>
+            <span class="tag {importance}">{'Must-have' if importance == 'must' else 'Nice-to-have'}</span></div>
+          <div class="meter"><span class="back"><span class="fill"></span></span><span class="lvl">{LEVELS[level][0]}</span></div>
           {proof}
         </div>""")
     return f'<div class="skills">{"".join(cards)}</div>'
@@ -473,24 +486,32 @@ def skill_cards(matches):
 
 def plan_timeline(plan):
     days = []
-    for i, line in enumerate(plan, 1):
-        found = re.match(r"\s*\**\s*day\s*(\d+)\s*\**\s*[:.\-–—]\s*(.*)", line, re.IGNORECASE | re.DOTALL)
-        number, text = (found.group(1), found.group(2)) if found else (str(i), line)
+    for i, line in enumerate(plan or [], 1):
+        line_str = str(line)
+        found = re.match(r"\s*\**\s*day\s*(\d+)\s*\**\s*[:.\-–—]\s*(.*)", line_str, re.IGNORECASE | re.DOTALL)
+        number, text = (found.group(1), found.group(2)) if found else (str(i), line_str)
         days.append(f'<div class="day"><div class="day-badge"><span>DAY</span>{esc(number)}</div>'
                     f'<div class="day-body">{esc(text)}</div></div>')
     return f'<div class="timeline">{"".join(days)}</div>'
 
 
 def question_cards(questions):
-    cards = "".join(f'<div class="q"><div class="q-num">Q{i}</div><div><div class="q-text">{esc(q["q"])}</div>'
-                    f'<div class="q-why">💡 Why they\'d ask: {esc(q["why"])}</div></div></div>'
-                    for i, q in enumerate(questions, 1))
-    return f'<div class="qs">{cards}</div>'
+    items = []
+    for i, q in enumerate(questions or [], 1):
+        if isinstance(q, dict):
+            q_text = q.get("q", "")
+            q_why = q.get("why", "")
+        else:
+            q_text = str(q)
+            q_why = ""
+        items.append(f'<div class="q"><div class="q-num">Q{i}</div><div><div class="q-text">{esc(q_text)}</div>'
+                     f'<div class="q-why">💡 Why they\'d ask: {esc(q_why)}</div></div></div>')
+    return f'<div class="qs">{"".join(items)}</div>'
 
 
 def source_cards(sources):
     cards = []
-    for url in sources:
+    for url in sources or []:
         if not str(url).startswith(("http://", "https://")):
             continue
         part = urlparse(url)
@@ -662,15 +683,27 @@ def run_agent(upload, company, role):
 
 # ---------------------------------------------------------------- the report
 def as_markdown(r):
-    out = [f"# Career prep report: {r['company']} · {r['role']}", "",
-           f"**{r['name']}** · Match score: **{r['score']}%**", "", "## Skills", ""]
-    for m in r["matches"]:
-        proof = f' — "{m["proof"]}"' if m["proof"] else ""
-        out.append(f"- **{m['skill']}** ({m['importance']}): {m['level']}{proof}")
-    out += ["", "## 7-day plan", ""] + [f"- {d}" for d in r["plan"]]
+    r = r if isinstance(r, dict) else {}
+    company = r.get("company", "Freshworks")
+    role = r.get("role", "Software Engineer")
+    name = r.get("name", "Sample Candidate")
+    score = r.get("score", 0)
+    out = [f"# Career prep report: {company} · {role}", "",
+           f"**{name}** · Match score: **{score}%**", "", "## Skills", ""]
+    for m in (r.get("matches") or []):
+        if not isinstance(m, dict):
+            continue
+        proof_val = m.get("proof", "")
+        proof = f' — "{proof_val}"' if proof_val else ""
+        out.append(f"- **{m.get('skill', 'Skill')}** ({m.get('importance', 'nice')}): {m.get('level', 'missing')}{proof}")
+    out += ["", "## 7-day plan", ""] + [f"- {d}" for d in (r.get("plan") or [])]
     out += ["", "## Likely interview questions", ""]
-    out += [f"{i}. {q['q']} — *{q['why']}*" for i, q in enumerate(r["questions"], 1)]
-    out += ["", "## Message to the recruiter", "", r["message"], ""]
+    for i, q in enumerate((r.get("questions") or []), 1):
+        if isinstance(q, dict):
+            out.append(f"{i}. {q.get('q', '')} — *{q.get('why', '')}*")
+        else:
+            out.append(f"{i}. {q}")
+    out += ["", "## Message to the recruiter", "", r.get("message", ""), ""]
     if r.get("sources"):
         out += ["## Sources", ""] + [f"- {s}" for s in r["sources"]]
     out += ["", f"Made with {OWNER} Career Prep Agent."]
@@ -679,19 +712,27 @@ def as_markdown(r):
 
 def render_report(r, sample=False):
     r = r if isinstance(r, dict) else {}
-    r = {**{"name": "Sample Candidate", "company": "Freshworks", "role": "Software Engineer", "score": 82, "matches": []}, **r, "matches": [{**{"skill": "Python", "importance": "must", "level": "strong", "status": "matched"}, **m} for m in (r.get("matches") or []) if isinstance(m, dict)]}
+    name = r.get("name", "Sample Candidate")
+    company = r.get("company", "Freshworks")
+    role = r.get("role", "Software Engineer")
+    message = r.get("message", "")
+    sources = r.get("sources") or []
+    wider = bool(r.get("wider", False))
+
+    raw_matches = [m for m in (r.get("matches") or []) if isinstance(m, dict)]
+    matches = sorted(raw_matches, key=lambda m: m.get("importance") != "must")  # must-haves first
+    counts = {lvl: sum(m.get("level") == lvl for m in matches) for lvl in ("strong", "partial", "missing")}
+    gaps = ([m.get("skill", "") for m in matches if m.get("level") == "missing" and m.get("importance") == "must"]
+            or [m.get("skill", "") for m in matches if m.get("level") != "strong"])
+
     if sample:
         show('<div class="sample">👀 <span>This is a <b>sample report</b> for a made-up student. Upload your resume on the '
              'left to run your own agent (on a phone, tap <b>»</b> at the top left).</span></div>')
-    matches = sorted(r["matches"], key=lambda m: m["importance"] != "must")  # must-haves first
-    counts = {lvl: sum(m["level"] == lvl for m in matches) for lvl in ("strong", "partial", "missing")}
-    gaps = ([m["skill"] for m in matches if m["level"] == "missing" and m["importance"] == "must"]
-            or [m["skill"] for m in matches if m["level"] != "strong"])
 
-    show(section("overview", "overview", "Overview", f"How well the resume proves what {esc(r['company'])} asks for"))
+    show(section("overview", "overview", "Overview", f"How well the resume proves what {esc(company)} asks for"))
     show(score_card(r, counts, gaps))
-    if r.get("wider"):
-        st.caption(f"Not much public information on {r['company']}, so these are general requirements for the role.")
+    if wider:
+        st.caption(f"Not much public information on {company}, so these are general requirements for the role.")
 
     show(section("skills", "skills", "Skill by skill",
                  "Strong: used in a project, internship or job · Partial: listed, or coursework · Missing: not there"))
@@ -701,19 +742,19 @@ def render_report(r, sample=False):
     plan_tab, questions_tab, message_tab, sources_tab, how_tab = st.tabs(
         ["📅 7-Day Plan", "❓ 5 Questions", "✉️ Recruiter Message", "🔗 Sources", "🧭 How I work"])
     with plan_tab:
-        show(plan_timeline(r["plan"]))
+        show(plan_timeline(r.get("plan") or []))
     with questions_tab:
-        show(question_cards(r["questions"]))
+        show(question_cards(r.get("questions") or []))
     with message_tab:
-        initials = "".join(word[0] for word in r["name"].replace("(sample)", "").split()[:2]).upper() or "Me"
-        show(f'<div class="msg-head"><div class="avatar">{esc(initials)}</div><div><div class="who">{esc(r["name"])}</div>'
-             f'<div class="to">To a recruiter at {esc(r["company"])} · {len(r["message"].split())} words</div></div></div>')
+        initials = "".join(word[0] for word in str(name).replace("(sample)", "").split()[:2]).upper() or "Me"
+        show(f'<div class="msg-head"><div class="avatar">{esc(initials)}</div><div><div class="who">{esc(name)}</div>'
+             f'<div class="to">To a recruiter at {esc(company)} · {len(str(message).split())} words</div></div></div>')
         with st.container(key="message"):
-            st.code(r["message"], language=None, wrap_lines=True)
+            st.code(message, language=None, wrap_lines=True)
         st.caption("Copy it with the button at the top right of the box.")
     with sources_tab:
-        if r.get("sources"):
-            show(source_cards(r["sources"]))
+        if sources:
+            show(source_cards(sources))
         else:
             st.caption("The web pages your agent read appear here when you run your own report.")
     with how_tab:
@@ -721,7 +762,7 @@ def render_report(r, sample=False):
 
     st.write("")
     with st.container(key="download"):
-        st.download_button("⬇ Download report", as_markdown(r), file_name=f"career-prep-{r['company']}.md",
+        st.download_button("⬇ Download report", as_markdown(r), file_name=f"career-prep-{company}.md",
                            mime="text/markdown", disabled=sample)
 
 
@@ -733,6 +774,7 @@ with st.sidebar:
     problem = pdf_problem(upload.getvalue()) if upload else None
     if problem:
         st.error(problem)
+
     def start_run():  # runs before the page redraws, so the counter below is up to date
         if not (st.session_state.company.strip() and st.session_state.role.strip()):
             st.session_state.missing = True  # nothing runs, so no run is used
