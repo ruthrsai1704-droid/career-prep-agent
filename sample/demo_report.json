@@ -1,11 +1,20 @@
 {
   "company": "Freshworks",
+  "role": "Software Engineer",
+  "score": 82,
+  "summary": "Sample career readiness report.",
   "matches": [
     {
       "skill": "Python",
       "importance": "must",
       "level": "strong",
-      "status": "matched"
+      "status": "matched",
+      "evidence": "Project experience",
+      "gap": ""
     }
-  ]
+  ],
+  "gaps": [],
+  "plan": [],
+  "questions": [],
+  "proof": []
 }
