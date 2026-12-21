@@ -1,20 +1,89 @@
 {
+  "name": "Sample Candidate",
   "company": "Freshworks",
   "role": "Software Engineer",
   "score": 82,
-  "summary": "Sample career readiness report.",
+  "wider": false,
   "matches": [
     {
       "skill": "Python",
       "importance": "must",
       "level": "strong",
       "status": "matched",
-      "evidence": "Project experience",
+      "proof": "Built backend scripts and automation tools across academic and internship projects.",
+      "evidence": "Built backend scripts and automation tools across academic and internship projects.",
       "gap": ""
+    },
+    {
+      "skill": "REST APIs & Backend Systems",
+      "importance": "must",
+      "level": "strong",
+      "status": "matched",
+      "proof": "Designed and tested CRUD services with JSON payloads and auth checks.",
+      "evidence": "Designed and tested CRUD services with JSON payloads and auth checks.",
+      "gap": ""
+    },
+    {
+      "skill": "SQL & Databases",
+      "importance": "must",
+      "level": "partial",
+      "status": "partial",
+      "proof": "Coursework queries and joins; limited production indexing experience.",
+      "evidence": "Coursework queries and joins; limited production indexing experience.",
+      "gap": "Add query optimization and schema design examples."
+    },
+    {
+      "skill": "Docker & Cloud Deployment",
+      "importance": "nice",
+      "level": "partial",
+      "status": "partial",
+      "proof": "Used container images locally and deployed a demo app.",
+      "evidence": "Used container images locally and deployed a demo app.",
+      "gap": "Document CI/CD pipeline steps in a project README."
+    },
+    {
+      "skill": "Distributed Caching (Redis)",
+      "importance": "nice",
+      "level": "missing",
+      "status": "missing",
+      "proof": "",
+      "evidence": "",
+      "gap": "Build a small rate-limiter or cache demo before the interview."
     }
   ],
-  "gaps": [],
-  "plan": [],
-  "questions": [],
-  "proof": []
+  "plan": [
+    "Day 1: Review Freshworks product lines and core engineering architecture notes.",
+    "Day 2: Practice Python data structures, dictionaries, and clean error handling.",
+    "Day 3: Revise SQL joins, indexes, and transaction isolation trade-offs.",
+    "Day 4: Build a small Redis caching or rate-limiting walkthrough example.",
+    "Day 5: Walk through two past projects focusing on latency and trade-offs.",
+    "Day 6: Do one timed mock system-design and debugging session.",
+    "Day 7: Polish your recruiter outreach note and rehearse concise answers."
+  ],
+  "questions": [
+    {
+      "q": "How would you debug a slow API endpoint that spikes under load?",
+      "why": "Tests practical observability, database query checks, and bottleneck isolation."
+    },
+    {
+      "q": "When would you add caching, and how do you handle stale data?",
+      "why": "Checks real understanding of cache invalidation and consistency trade-offs."
+    },
+    {
+      "q": "Walk through a Python project where something broke in production or testing.",
+      "why": "Evaluates ownership, root-cause analysis, and defensive coding."
+    },
+    {
+      "q": "How do you structure SQL queries when joining large tables?",
+      "why": "Verifies indexing awareness and avoiding N+1 query patterns."
+    },
+    {
+      "q": "What trade-offs did you make in your most recent team build?",
+      "why": "Assesses communication, prioritization, and engineering judgment."
+    }
+  ],
+  "message": "Hi Freshworks recruiting team, I am a Computer Science student preparing for Software Engineer roles with hands-on Python and backend project experience. I have been reviewing your engineering stack and would love to share my resume for any matching opening.",
+  "sources": [
+    "https://www.freshworks.com/company/careers/"
+  ]
 }
