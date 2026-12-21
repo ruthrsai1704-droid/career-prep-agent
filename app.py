@@ -678,7 +678,7 @@ def as_markdown(r):
 
 
 def render_report(r, sample=False):
-r = r if isinstance(r, dict) else {}
+    r = r if isinstance(r, dict) else {}
     r = {**{"name": "Sample Candidate", "company": "Freshworks", "role": "Software Engineer", "score": 82, "matches": []}, **r, "matches": [{**{"skill": "Python", "importance": "must", "level": "strong", "status": "matched"}, **m} for m in (r.get("matches") or []) if isinstance(m, dict)]}
     if sample:
         show('<div class="sample">👀 <span>This is a <b>sample report</b> for a made-up student. Upload your resume on the '
